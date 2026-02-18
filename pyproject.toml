@@ -1,0 +1,23 @@
+[project]
+name = "mcp-a2a-agent-harness"
+version = "1.0.0"
+description = "Production Agent Harness unifying stateless Model Context Protocol (MCP 2026-07-28) tool/resource serving with Agent2Agent (A2A) Agent Cards, SQLite checkpoints, RBAC policies, and Human-in-the-Loop approval gates."
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.115.0",
+    "pydantic>=2.9.0",
+    "uvicorn>=0.32.0",
+    "anyio>=4.6.0",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0.0", "ruff>=0.7.0"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
