@@ -1,0 +1,71 @@
+"""Agent Control Plane & Harness: SQLite checkpoints, RBAC policy, step budgets, and HITL gates."""
+
+from __future__ import annotations
+
+import json
+import sqlite3
+import time
+import uuid
+from pathlib import Path
+from typing import Any
+
+from pydantic import BaseModel, Field
+
+from agent_harness.a2a_protocol import A2AArtifact, A2ACoordinator, A2ATask, TaskStatus
+from agent_harness.mcp_server import MCPServer
+from ai_core.models import TraceSpan
+from ai_core.telemetry import TraceStore
+
+
+class PolicyRule(BaseModel):
+    """Control-plane policy controlling tool permissions, risk gates, and budgets."""
+
+    allowed_tools: set[str] = Field(
+        default_factory=lambda: {"safe_calculator", "workspace_read", "runbook_lookup", "deploy_config_patch"}
+    )
+    require_approval_risks: set[str] = Field(default_factory=lambda: {"high"})
+    max_steps: int = 8
+
+
+class PlannedStep(BaseModel):
+    """Single deterministic or LLM-planned harness action."""
+
+    kind: str = Field(..., pattern="^(mcp_tool|a2a_delegate)$")
+    target: str
+    arguments: dict[str, Any] = Field(default_factory=dict)
+
+
+class CheckpointStore:
+    """SQLite persistence layer for pause/resume A2A task execution."""
+
+    def __init__(self, db_path: str | Path = ":memory:") -> None:
+        self.db_path = str(db_path)
+        if self.db_path != ":memory:":
+            Path(self.db_path).parent.mkdir(parents=True, exist_ok=True)
+        self._conn = sqlite3.connect(self.db_path, check_same_thread=False)
+        self._conn.row_factory = sqlite3.Row
+        self._conn.execute(
+            """
+            CREATE TABLE IF NOT EXISTS task_checkpoints (
+                task_id TEXT PRIMARY KEY,
+                task_json TEXT NOT NULL,
+                plan_json TEXT NOT NULL,
+                cursor INTEGER NOT NULL
+            )
+            """
+        )
+        self._conn.commit()
+
+    def save(self, task: A2ATask, plan: list[PlannedStep], cursor: int) -> None:
+        self._conn.execute(
+            """
+            INSERT OR REPLACE INTO task_checkpoints (task_id, task_json, plan_json, cursor)
+            VALUES (?, ?, ?, ?)
+            """,
+            (
+                task.task_id,
+                task.model_dump_json(),
+                json.dumps([s.model_dump() for s in plan]),
+                cursor,
+            ),
+        )
