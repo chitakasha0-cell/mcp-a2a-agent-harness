@@ -81,3 +81,6 @@ class CheckpointStore:
         task = A2ATask.model_validate_json(row["task_json"])
         plan = [PlannedStep.model_validate(item) for item in json.loads(row["plan_json"])]
         return task, plan, int(row["cursor"])
+
+
+class AgentHarness:
