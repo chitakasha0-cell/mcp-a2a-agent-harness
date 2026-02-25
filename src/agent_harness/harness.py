@@ -70,3 +70,14 @@ class CheckpointStore:
             ),
         )
         self._conn.commit()
+
+    def load(self, task_id: str) -> tuple[A2ATask, list[PlannedStep], int] | None:
+        row = self._conn.execute(
+            "SELECT task_json, plan_json, cursor FROM task_checkpoints WHERE task_id = ?",
+            (task_id,),
+        ).fetchone()
+        if row is None:
+            return None
+        task = A2ATask.model_validate_json(row["task_json"])
+        plan = [PlannedStep.model_validate(item) for item in json.loads(row["plan_json"])]
+        return task, plan, int(row["cursor"])
