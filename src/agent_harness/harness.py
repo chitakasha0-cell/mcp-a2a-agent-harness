@@ -69,3 +69,4 @@ class CheckpointStore:
                 cursor,
             ),
         )
+        self._conn.commit()
