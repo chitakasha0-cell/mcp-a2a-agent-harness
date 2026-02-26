@@ -84,3 +84,4 @@ class CheckpointStore:
 
 
 class AgentHarness:
+    """Orchestrates multi-step MCP + A2A plans with budgets, policy gates, and checkpoints."""
