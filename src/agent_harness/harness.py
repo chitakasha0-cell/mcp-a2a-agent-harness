@@ -96,3 +96,6 @@ class AgentHarness:
     ) -> None:
         self.mcp = mcp or MCPServer()
         self.a2a = a2a or A2ACoordinator()
+        self.checkpoints = checkpoints or CheckpointStore(":memory:")
+        self.traces = traces or TraceStore(":memory:")
+        self.policy = policy or PolicyRule()
