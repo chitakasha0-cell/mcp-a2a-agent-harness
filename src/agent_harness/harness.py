@@ -85,3 +85,14 @@ class CheckpointStore:
 
 class AgentHarness:
     """Orchestrates multi-step MCP + A2A plans with budgets, policy gates, and checkpoints."""
+
+    def __init__(
+        self,
+        mcp: MCPServer | None = None,
+        a2a: A2ACoordinator | None = None,
+        checkpoints: CheckpointStore | None = None,
+        traces: TraceStore | None = None,
+        policy: PolicyRule | None = None,
+    ) -> None:
+        self.mcp = mcp or MCPServer()
+        self.a2a = a2a or A2ACoordinator()
