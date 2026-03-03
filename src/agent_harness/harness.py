@@ -107,3 +107,50 @@ class AgentHarness:
 
         lowered = goal.lower()
         plan: list[PlannedStep] = []
+        if "latency" in lowered or "runbook" in lowered or "incident" in lowered:
+            plan.append(
+                PlannedStep(
+                    kind="mcp_tool",
+                    target="runbook_lookup",
+                    arguments={"keyword": "latency"},
+                )
+            )
+            plan.append(
+                PlannedStep(
+                    kind="a2a_delegate",
+                    target="research-agent",
+                    arguments={"subtask": "Synthesize remediation plan from runbook"},
+                )
+            )
+        if "calculate" in lowered or "budget" in lowered or "sla" in lowered:
+            plan.append(
+                PlannedStep(
+                    kind="mcp_tool",
+                    target="safe_calculator",
+                    arguments={"expression": "(1850 - 920) / 1850"},
+                )
+            )
+        if "patch" in lowered or "deploy" in lowered or "mitigate" in lowered:
+            plan.append(
+                PlannedStep(
+                    kind="a2a_delegate",
+                    target="verifier-agent",
+                    arguments={"subtask": "Pre-flight policy check for routing patch"},
+                )
+            )
+            plan.append(
+                PlannedStep(
+                    kind="mcp_tool",
+                    target="deploy_config_patch",
+                    arguments={"service": "smart-gateway", "setting": "slm_offload_ratio", "value": "0.65"},
+                )
+            )
+        if not plan:
+            plan.append(
+                PlannedStep(
+                    kind="a2a_delegate",
+                    target="research-agent",
+                    arguments={"subtask": f"Analyze request: {goal}"},
+                )
+            )
+        return plan
