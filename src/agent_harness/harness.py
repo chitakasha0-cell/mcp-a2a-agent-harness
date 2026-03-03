@@ -164,3 +164,12 @@ class AgentHarness:
         task = A2ATask(goal=goal, status=TaskStatus.WORKING)
         plan = self.build_plan(goal, explicit_steps=explicit_steps)
         return self._execute_from(task, plan, cursor=0, approved_current=False)
+
+    def approve_and_resume(self, task_id: str, *, approved: bool = True) -> A2ATask:
+        """Resume a paused `input-required` task after human approval or rejection."""
+        loaded = self.checkpoints.load(task_id)
+        if loaded is None:
+            raise KeyError(f"Unknown task_id: {task_id}")
+        task, plan, cursor = loaded
+        if task.status == TaskStatus.CANCELED:
+            return task
