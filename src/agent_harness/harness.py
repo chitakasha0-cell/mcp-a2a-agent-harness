@@ -99,3 +99,11 @@ class AgentHarness:
         self.checkpoints = checkpoints or CheckpointStore(":memory:")
         self.traces = traces or TraceStore(":memory:")
         self.policy = policy or PolicyRule()
+
+    def build_plan(self, goal: str, explicit_steps: list[PlannedStep] | None = None) -> list[PlannedStep]:
+        """Convert a goal into a deterministic multi-step MCP + A2A execution plan."""
+        if explicit_steps is not None:
+            return explicit_steps
+
+        lowered = goal.lower()
+        plan: list[PlannedStep] = []
