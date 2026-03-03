@@ -173,3 +173,14 @@ class AgentHarness:
         task, plan, cursor = loaded
         if task.status == TaskStatus.CANCELED:
             return task
+        if task.status != TaskStatus.INPUT_REQUIRED:
+            return task
+        if not approved:
+            task.status = TaskStatus.CANCELED
+            task.pending_action = None
+            task.error = "Rejected by human reviewer at approval gate."
+            self.checkpoints.save(task, plan, cursor)
+            return task
+        task.status = TaskStatus.WORKING
+        task.pending_action = None
+        return self._execute_from(task, plan, cursor=cursor, approved_current=True)
