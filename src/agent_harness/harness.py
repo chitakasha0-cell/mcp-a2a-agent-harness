@@ -154,3 +154,13 @@ class AgentHarness:
                 )
             )
         return plan
+
+    def start_task(
+        self,
+        goal: str,
+        explicit_steps: list[PlannedStep] | None = None,
+    ) -> A2ATask:
+        """Create and run an A2A task until completion or HITL pause."""
+        task = A2ATask(goal=goal, status=TaskStatus.WORKING)
+        plan = self.build_plan(goal, explicit_steps=explicit_steps)
+        return self._execute_from(task, plan, cursor=0, approved_current=False)
