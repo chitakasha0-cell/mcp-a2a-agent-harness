@@ -294,3 +294,7 @@ class AgentHarness:
                     attributes={"step": idx},
                 )
             )
+
+        task.status = TaskStatus.COMPLETED
+        self.checkpoints.save(task, plan, len(plan))
+        return task
