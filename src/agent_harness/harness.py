@@ -194,3 +194,103 @@ class AgentHarness:
         task.pending_action = None
         self.checkpoints.save(task, plan, cursor)
         return task
+
+    def _execute_from(
+        self,
+        task: A2ATask,
+        plan: list[PlannedStep],
+        cursor: int,
+        approved_current: bool,
+    ) -> A2ATask:
+        trace_id = task.task_id
+        for idx in range(cursor, len(plan)):
+            if task.steps_completed >= self.policy.max_steps:
+                task.status = TaskStatus.FAILED
+                task.error = f"Exceeded max_steps budget ({self.policy.max_steps})."
+                self.checkpoints.save(task, plan, idx)
+                return task
+
+            step = plan[idx]
+            t0 = time.perf_counter()
+
+            if step.kind == "mcp_tool":
+                if step.target not in self.policy.allowed_tools:
+                    task.status = TaskStatus.FAILED
+                    task.error = f"Policy denied tool '{step.target}'."
+                    self.checkpoints.save(task, plan, idx)
+                    return task
+
+                spec = self.mcp.get_tool_spec(step.target)
+                if spec is None:
+                    task.status = TaskStatus.FAILED
+                    task.error = f"Unknown MCP tool '{step.target}'."
+                    self.checkpoints.save(task, plan, idx)
+                    return task
+
+                if spec.risk_level in self.policy.require_approval_risks and not (
+                    approved_current and idx == cursor
+                ):
+                    task.status = TaskStatus.INPUT_REQUIRED
+                    task.pending_action = {
+                        "step_index": idx,
+                        "tool": step.target,
+                        "risk_level": spec.risk_level,
+                        "arguments": step.arguments,
+                    }
+                    self.checkpoints.save(task, plan, idx)
+                    self.traces.record(
+                        TraceSpan(
+                            trace_id=trace_id,
+                            span_id=f"span-{uuid.uuid4().hex[:8]}",
+                            component="agent-harness",
+                            operation=f"hitl_pause:{step.target}",
+                            status="paused",
+                            latency_ms=round((time.perf_counter() - t0) * 1000.0, 3),
+                            attributes={"risk_level": spec.risk_level, "arguments": step.arguments},
+                        )
+                    )
+                    return task
+
+                rpc_resp = self.mcp.handle_rpc(
+                    {
+                        "jsonrpc": "2.0",
+                        "id": f"{task.task_id}-{idx}",
+                        "method": "tools/call",
+                        "params": {"name": step.target, "arguments": step.arguments},
+                    }
+                )
+                if "error" in rpc_resp:
+                    task.status = TaskStatus.FAILED
+                    task.error = rpc_resp["error"]["message"]
+                    self.checkpoints.save(task, plan, idx)
+                    return task
+
+                task.artifacts.append(
+                    A2AArtifact(
+                        name=f"mcp:{step.target}",
+                        parts=rpc_resp["result"]["content"],
+                    )
+                )
+
+            elif step.kind == "a2a_delegate":
+                subtask = str(step.arguments.get("subtask", task.goal))
+                artifact = self.a2a.delegate(
+                    step.target,
+                    subtask,
+                    {"completed_artifacts": len(task.artifacts)},
+                )
+                task.delegations.append({"peer": step.target, "subtask": subtask})
+                task.artifacts.append(artifact)
+
+            task.steps_completed += 1
+            self.traces.record(
+                TraceSpan(
+                    trace_id=trace_id,
+                    span_id=f"span-{uuid.uuid4().hex[:8]}",
+                    component="agent-harness",
+                    operation=f"{step.kind}:{step.target}",
+                    status="ok",
+                    latency_ms=round((time.perf_counter() - t0) * 1000.0, 3),
+                    attributes={"step": idx},
+                )
+            )
