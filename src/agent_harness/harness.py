@@ -184,3 +184,13 @@ class AgentHarness:
         task.status = TaskStatus.WORKING
         task.pending_action = None
         return self._execute_from(task, plan, cursor=cursor, approved_current=True)
+
+    def cancel_task(self, task_id: str) -> A2ATask:
+        loaded = self.checkpoints.load(task_id)
+        if loaded is None:
+            raise KeyError(f"Unknown task_id: {task_id}")
+        task, plan, cursor = loaded
+        task.status = TaskStatus.CANCELED
+        task.pending_action = None
+        self.checkpoints.save(task, plan, cursor)
+        return task
