@@ -1,0 +1,11 @@
+"""Stateless Model Context Protocol (MCP 2026-07-28 style) JSON-RPC 2.0 server."""
+
+from __future__ import annotations
+
+import ast
+import operator
+from collections.abc import Callable
+from pathlib import Path
+from typing import Any
+
+from pydantic import BaseModel, Field
