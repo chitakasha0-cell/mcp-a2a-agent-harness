@@ -11,3 +11,11 @@ from typing import Any
 from pydantic import BaseModel, Field
 
 MCP_PROTOCOL_VERSION = "2025-11-25"
+
+_OPS: dict[type[ast.AST], Callable[[float, float], float]] = {
+    ast.Add: operator.add,
+    ast.Sub: operator.sub,
+    ast.Mult: operator.mul,
+    ast.Div: operator.truediv,
+    ast.Pow: operator.pow,
+}
