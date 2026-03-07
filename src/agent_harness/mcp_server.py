@@ -19,3 +19,9 @@ _OPS: dict[type[ast.AST], Callable[[float, float], float]] = {
     ast.Div: operator.truediv,
     ast.Pow: operator.pow,
 }
+
+
+def safe_eval_math(expression: str) -> float:
+    """Safely evaluate simple arithmetic AST without arbitrary code execution."""
+    tree = ast.parse(expression, mode="eval")
+
