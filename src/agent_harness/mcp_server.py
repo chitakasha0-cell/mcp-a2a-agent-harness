@@ -9,3 +9,5 @@ from pathlib import Path
 from typing import Any
 
 from pydantic import BaseModel, Field
+
+MCP_PROTOCOL_VERSION = "2025-11-25"
