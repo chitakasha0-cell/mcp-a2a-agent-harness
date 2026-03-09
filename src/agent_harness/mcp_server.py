@@ -25,3 +25,13 @@ def safe_eval_math(expression: str) -> float:
     """Safely evaluate simple arithmetic AST without arbitrary code execution."""
     tree = ast.parse(expression, mode="eval")
 
+    def _eval(node: ast.AST) -> float:
+        if isinstance(node, ast.Expression):
+            return _eval(node.body)
+        if isinstance(node, ast.Constant) and isinstance(node.value, (int, float)):
+            return float(node.value)
+        if isinstance(node, ast.UnaryOp) and isinstance(node.op, ast.USub):
+            return -_eval(node.operand)
+        if isinstance(node, ast.BinOp) and type(node.op) in _OPS:
+            return _OPS[type(node.op)](_eval(node.left), _eval(node.right))
+        raise ValueError(f"Unsupported expression node: {type(node).__name__}")
