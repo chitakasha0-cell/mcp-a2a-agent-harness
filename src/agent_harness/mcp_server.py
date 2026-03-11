@@ -37,3 +37,6 @@ def safe_eval_math(expression: str) -> float:
         raise ValueError(f"Unsupported expression node: {type(node).__name__}")
 
     return _eval(tree)
+
+
+class ToolSpec(BaseModel):
