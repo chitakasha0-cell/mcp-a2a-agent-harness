@@ -35,3 +35,5 @@ def safe_eval_math(expression: str) -> float:
         if isinstance(node, ast.BinOp) and type(node.op) in _OPS:
             return _OPS[type(node.op)](_eval(node.left), _eval(node.right))
         raise ValueError(f"Unsupported expression node: {type(node).__name__}")
+
+    return _eval(tree)
