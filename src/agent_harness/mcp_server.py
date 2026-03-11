@@ -40,3 +40,4 @@ def safe_eval_math(expression: str) -> float:
 
 
 class ToolSpec(BaseModel):
+    """Registered MCP tool descriptor with risk tier metadata."""
