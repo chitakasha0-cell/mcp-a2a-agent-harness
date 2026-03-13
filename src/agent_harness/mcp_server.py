@@ -43,3 +43,4 @@ class ToolSpec(BaseModel):
     """Registered MCP tool descriptor with risk tier metadata."""
 
     name: str
+    description: str
