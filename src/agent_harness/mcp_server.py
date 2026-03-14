@@ -44,3 +44,4 @@ class ToolSpec(BaseModel):
 
     name: str
     description: str
+    input_schema: dict[str, Any]
