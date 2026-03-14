@@ -45,3 +45,4 @@ class ToolSpec(BaseModel):
     name: str
     description: str
     input_schema: dict[str, Any]
+    risk_level: str = Field(default="low", pattern="^(low|medium|high)$")
