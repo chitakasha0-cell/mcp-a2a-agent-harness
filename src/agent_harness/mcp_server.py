@@ -50,3 +50,5 @@ class ToolSpec(BaseModel):
 
 class ResourceSpec(BaseModel):
     """Registered MCP resource URI descriptor."""
+
+    uri: str
