@@ -54,3 +54,4 @@ class ResourceSpec(BaseModel):
     uri: str
     name: str
     mime_type: str = "text/plain"
+    content: str
