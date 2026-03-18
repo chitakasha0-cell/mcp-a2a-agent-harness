@@ -55,3 +55,6 @@ class ResourceSpec(BaseModel):
     name: str
     mime_type: str = "text/plain"
     content: str
+
+
+class PromptSpec(BaseModel):
