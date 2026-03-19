@@ -58,3 +58,4 @@ class ResourceSpec(BaseModel):
 
 
 class PromptSpec(BaseModel):
+    """Reusable MCP prompt template."""
