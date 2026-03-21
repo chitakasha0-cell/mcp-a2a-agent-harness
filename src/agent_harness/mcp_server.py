@@ -61,3 +61,4 @@ class PromptSpec(BaseModel):
     """Reusable MCP prompt template."""
 
     name: str
+    description: str
