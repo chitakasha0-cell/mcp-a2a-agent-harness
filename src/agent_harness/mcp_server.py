@@ -63,3 +63,6 @@ class PromptSpec(BaseModel):
     name: str
     description: str
     template: str
+
+
+class MCPServer:
