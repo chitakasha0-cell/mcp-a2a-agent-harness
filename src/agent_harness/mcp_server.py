@@ -67,3 +67,12 @@ class PromptSpec(BaseModel):
 
 class MCPServer:
     """Stateless JSON-RPC 2.0 MCP server with sandboxed tools and risk annotations."""
+
+    def __init__(self, workspace_root: str | Path | None = None) -> None:
+        self.workspace_root = Path(workspace_root or ".").resolve()
+        self._tools: dict[str, ToolSpec] = {}
+        self._handlers: dict[str, Callable[[dict[str, Any]], Any]] = {}
+        self._resources: dict[str, ResourceSpec] = {}
+        self._prompts: dict[str, PromptSpec] = {}
+        self._applied_patches: list[dict[str, Any]] = []
+        self._register_defaults()
