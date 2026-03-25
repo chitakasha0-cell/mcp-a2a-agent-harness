@@ -84,3 +84,6 @@ class MCPServer:
     ) -> None:
         self._tools[spec.name] = spec
         self._handlers[spec.name] = handler
+
+    def register_resource(self, resource: ResourceSpec) -> None:
+        self._resources[resource.uri] = resource
