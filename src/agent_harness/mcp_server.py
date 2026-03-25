@@ -66,3 +66,4 @@ class PromptSpec(BaseModel):
 
 
 class MCPServer:
+    """Stateless JSON-RPC 2.0 MCP server with sandboxed tools and risk annotations."""
