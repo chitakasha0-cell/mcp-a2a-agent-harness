@@ -76,3 +76,11 @@ class MCPServer:
         self._prompts: dict[str, PromptSpec] = {}
         self._applied_patches: list[dict[str, Any]] = []
         self._register_defaults()
+
+    def register_tool(
+        self,
+        spec: ToolSpec,
+        handler: Callable[[dict[str, Any]], Any],
+    ) -> None:
+        self._tools[spec.name] = spec
+        self._handlers[spec.name] = handler
