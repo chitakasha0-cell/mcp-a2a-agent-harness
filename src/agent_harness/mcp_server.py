@@ -87,3 +87,6 @@ class MCPServer:
 
     def register_resource(self, resource: ResourceSpec) -> None:
         self._resources[resource.uri] = resource
+
+    def register_prompt(self, prompt: PromptSpec) -> None:
+        self._prompts[prompt.name] = prompt
