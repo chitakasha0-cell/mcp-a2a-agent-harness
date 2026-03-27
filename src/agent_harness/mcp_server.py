@@ -134,3 +134,38 @@ class MCPServer:
             ),
             self._tool_runbook_lookup,
         )
+        self.register_tool(
+            ToolSpec(
+                name="deploy_config_patch",
+                description="Apply a configuration patch to production routing (high risk).",
+                risk_level="high",
+                input_schema={
+                    "type": "object",
+                    "properties": {
+                        "service": {"type": "string"},
+                        "setting": {"type": "string"},
+                        "value": {"type": "string"},
+                    },
+                    "required": ["service", "setting", "value"],
+                },
+            ),
+            self._tool_deploy_patch,
+        )
+
+        self.register_resource(
+            ResourceSpec(
+                uri="runbook://gateway/latency-spike",
+                name="Gateway Latency Spike Runbook",
+                content=(
+                    "When gateway P95 latency exceeds 1500ms: check semantic cache hit ratio, "
+                    "verify upstream circuit breaker state, and route routine traffic to SLM tier."
+                ),
+            )
+        )
+        self.register_prompt(
+            PromptSpec(
+                name="incident_triage",
+                description="Structured prompt for SRE incident root-cause triage.",
+                template="Analyze telemetry for {service}, inspect runbooks, and propose safe mitigations.",
+            )
+        )
