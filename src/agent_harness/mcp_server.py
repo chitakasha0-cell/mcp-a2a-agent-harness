@@ -90,3 +90,6 @@ class MCPServer:
 
     def register_prompt(self, prompt: PromptSpec) -> None:
         self._prompts[prompt.name] = prompt
+
+    def get_tool_spec(self, name: str) -> ToolSpec | None:
+        return self._tools.get(name)
