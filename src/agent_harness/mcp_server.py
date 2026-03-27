@@ -93,3 +93,44 @@ class MCPServer:
 
     def get_tool_spec(self, name: str) -> ToolSpec | None:
         return self._tools.get(name)
+
+    def _register_defaults(self) -> None:
+        self.register_tool(
+            ToolSpec(
+                name="safe_calculator",
+                description="Evaluate arithmetic expressions safely via AST.",
+                risk_level="low",
+                input_schema={
+                    "type": "object",
+                    "properties": {"expression": {"type": "string"}},
+                    "required": ["expression"],
+                },
+            ),
+            lambda args: {"result": safe_eval_math(str(args["expression"]))},
+        )
+        self.register_tool(
+            ToolSpec(
+                name="workspace_read",
+                description="Read a relative file inside the sandboxed workspace root.",
+                risk_level="low",
+                input_schema={
+                    "type": "object",
+                    "properties": {"relative_path": {"type": "string"}},
+                    "required": ["relative_path"],
+                },
+            ),
+            self._tool_workspace_read,
+        )
+        self.register_tool(
+            ToolSpec(
+                name="runbook_lookup",
+                description="Search production incident runbooks by keyword.",
+                risk_level="low",
+                input_schema={
+                    "type": "object",
+                    "properties": {"keyword": {"type": "string"}},
+                    "required": ["keyword"],
+                },
+            ),
+            self._tool_runbook_lookup,
+        )
