@@ -187,3 +187,13 @@ class MCPServer:
             if kw in r.name.lower() or kw in r.content.lower()
         ]
         return {"matches": matches}
+
+    def _tool_deploy_patch(self, args: dict[str, Any]) -> dict[str, Any]:
+        patch = {
+            "service": str(args["service"]),
+            "setting": str(args["setting"]),
+            "value": str(args["value"]),
+            "status": "applied",
+        }
+        self._applied_patches.append(patch)
+        return patch
