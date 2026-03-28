@@ -178,3 +178,12 @@ class MCPServer:
         if not candidate.is_file():
             raise FileNotFoundError(f"File not found: {rel}")
         return {"path": str(rel), "content": candidate.read_text(encoding="utf-8")[:4000]}
+
+    def _tool_runbook_lookup(self, args: dict[str, Any]) -> dict[str, Any]:
+        kw = str(args["keyword"]).lower()
+        matches = [
+            {"uri": r.uri, "name": r.name, "content": r.content}
+            for r in self._resources.values()
+            if kw in r.name.lower() or kw in r.content.lower()
+        ]
+        return {"matches": matches}
