@@ -169,3 +169,12 @@ class MCPServer:
                 template="Analyze telemetry for {service}, inspect runbooks, and propose safe mitigations.",
             )
         )
+
+    def _tool_workspace_read(self, args: dict[str, Any]) -> dict[str, Any]:
+        rel = Path(str(args["relative_path"]))
+        candidate = (self.workspace_root / rel).resolve()
+        if candidate != self.workspace_root and self.workspace_root not in candidate.parents:
+            raise PermissionError("Path traversal blocked outside sandboxed workspace_root")
+        if not candidate.is_file():
+            raise FileNotFoundError(f"File not found: {rel}")
+        return {"path": str(rel), "content": candidate.read_text(encoding="utf-8")[:4000]}
