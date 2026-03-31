@@ -16,3 +16,14 @@ from ai_core.telemetry import TraceStore
 
 class ApprovalRequest(BaseModel):
     approved: bool = True
+
+
+def create_app(workspace_root: str | Path | None = None) -> FastAPI:
+    app = FastAPI(title="MCP + A2A Agent Harness", version="1.0.0")
+    mcp = MCPServer(workspace_root=workspace_root)
+    a2a = A2ACoordinator()
+    checkpoints = CheckpointStore(":memory:")
+    traces = TraceStore(":memory:")
+    harness = AgentHarness(mcp=mcp, a2a=a2a, checkpoints=checkpoints, traces=traces)
+
+    @app.get("/health")
