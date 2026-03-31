@@ -12,3 +12,6 @@ from agent_harness.a2a_protocol import A2ACoordinator, A2ATask
 from agent_harness.harness import AgentHarness, CheckpointStore
 from agent_harness.mcp_server import MCPServer
 from ai_core.telemetry import TraceStore
+
+
+class ApprovalRequest(BaseModel):
