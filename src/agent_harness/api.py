@@ -15,3 +15,4 @@ from ai_core.telemetry import TraceStore
 
 
 class ApprovalRequest(BaseModel):
+    approved: bool = True
