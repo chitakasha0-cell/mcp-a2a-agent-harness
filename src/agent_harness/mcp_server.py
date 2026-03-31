@@ -197,3 +197,7 @@ class MCPServer:
         }
         self._applied_patches.append(patch)
         return patch
+
+    def handle_rpc(self, payload: dict[str, Any]) -> dict[str, Any]:
+        """Dispatch a stateless JSON-RPC 2.0 MCP request."""
+        req_id = payload.get("id")
