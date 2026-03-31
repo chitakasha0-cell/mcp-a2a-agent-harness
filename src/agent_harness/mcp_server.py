@@ -201,3 +201,61 @@ class MCPServer:
     def handle_rpc(self, payload: dict[str, Any]) -> dict[str, Any]:
         """Dispatch a stateless JSON-RPC 2.0 MCP request."""
         req_id = payload.get("id")
+        method = payload.get("method", "")
+        params = payload.get("params") or {}
+
+        try:
+            if method == "initialize":
+                result: Any = {
+                    "protocolVersion": MCP_PROTOCOL_VERSION,
+                    "stateless": True,
+                    "capabilities": {"tools": {}, "resources": {}, "prompts": {}},
+                }
+            elif method == "tools/list":
+                result = {"tools": [t.model_dump() for t in self._tools.values()]}
+            elif method == "tools/call":
+                name = params["name"]
+                arguments = params.get("arguments") or {}
+                if name not in self._handlers:
+                    raise KeyError(f"Unknown MCP tool: {name}")
+                out = self._handlers[name](arguments)
+                result = {"content": [{"type": "json", "data": out}], "isError": False}
+            elif method == "resources/list":
+                result = {
+                    "resources": [
+                        {"uri": r.uri, "name": r.name, "mimeType": r.mime_type}
+                        for r in self._resources.values()
+                    ]
+                }
+            elif method == "resources/read":
+                uri = params["uri"]
+                if uri not in self._resources:
+                    raise KeyError(f"Unknown resource URI: {uri}")
+                res = self._resources[uri]
+                result = {"contents": [{"uri": res.uri, "mimeType": res.mime_type, "text": res.content}]}
+            elif method == "prompts/list":
+                result = {"prompts": [p.model_dump() for p in self._prompts.values()]}
+            elif method == "prompts/get":
+                name = params["name"]
+                if name not in self._prompts:
+                    raise KeyError(f"Unknown prompt: {name}")
+                result = {"prompt": self._prompts[name].model_dump()}
+            else:
+                return {
+                    "jsonrpc": "2.0",
+                    "id": req_id,
+                    "error": {"code": -32601, "message": f"Method not found: {method}"},
+                }
+
+            return {
+                "jsonrpc": "2.0",
+                "id": req_id,
+                "protocolVersion": MCP_PROTOCOL_VERSION,
+                "result": result,
+            }
+        except Exception as exc:  # noqa: BLE001
+            return {
+                "jsonrpc": "2.0",
+                "id": req_id,
+                "error": {"code": -32000, "message": str(exc)},
+            }
