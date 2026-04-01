@@ -27,3 +27,5 @@ def create_app(workspace_root: str | Path | None = None) -> FastAPI:
     harness = AgentHarness(mcp=mcp, a2a=a2a, checkpoints=checkpoints, traces=traces)
 
     @app.get("/health")
+    def health() -> dict[str, str]:
+        return {"status": "ok"}
