@@ -29,3 +29,7 @@ def create_app(workspace_root: str | Path | None = None) -> FastAPI:
     @app.get("/health")
     def health() -> dict[str, str]:
         return {"status": "ok"}
+
+    @app.get("/.well-known/agent-card.json")
+    def agent_card() -> dict[str, Any]:
+        return a2a.primary_card.model_dump()
