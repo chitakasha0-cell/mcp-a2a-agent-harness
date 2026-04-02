@@ -37,3 +37,7 @@ def create_app(workspace_root: str | Path | None = None) -> FastAPI:
     @app.get("/a2a/peers")
     def peer_cards() -> dict[str, Any]:
         return {"peers": [c.model_dump() for c in a2a.list_peer_cards()]}
+
+    @app.post("/mcp")
+    def mcp_endpoint(payload: dict[str, Any]) -> dict[str, Any]:
+        return mcp.handle_rpc(payload)
