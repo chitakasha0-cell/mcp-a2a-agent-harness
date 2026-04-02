@@ -33,3 +33,7 @@ def create_app(workspace_root: str | Path | None = None) -> FastAPI:
     @app.get("/.well-known/agent-card.json")
     def agent_card() -> dict[str, Any]:
         return a2a.primary_card.model_dump()
+
+    @app.get("/a2a/peers")
+    def peer_cards() -> dict[str, Any]:
+        return {"peers": [c.model_dump() for c in a2a.list_peer_cards()]}
