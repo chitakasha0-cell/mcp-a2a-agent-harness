@@ -66,3 +66,7 @@ def create_app(workspace_root: str | Path | None = None) -> FastAPI:
             return harness.approve_and_resume(task_id, approved=req.approved)
         except KeyError as exc:
             raise HTTPException(status_code=404, detail=str(exc)) from exc
+
+    @app.get("/traces")
+    def list_traces() -> dict[str, Any]:
+        return {"traces": traces.list_traces()}
