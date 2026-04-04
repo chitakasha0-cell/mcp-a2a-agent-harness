@@ -41,3 +41,21 @@ def create_app(workspace_root: str | Path | None = None) -> FastAPI:
     @app.post("/mcp")
     def mcp_endpoint(payload: dict[str, Any]) -> dict[str, Any]:
         return mcp.handle_rpc(payload)
+
+    @app.post("/a2a")
+    def a2a_endpoint(payload: dict[str, Any]) -> dict[str, Any]:
+        req_id = payload.get("id")
+        method = payload.get("method")
+        params = payload.get("params") or {}
+        if method == "tasks/send":
+            task = harness.start_task(goal=str(params["goal"]))
+            return {"jsonrpc": "2.0", "id": req_id, "result": task.model_dump()}
+        if method == "tasks/get":
+            loaded = checkpoints.load(str(params["task_id"]))
+            if loaded is None:
+                return {"jsonrpc": "2.0", "id": req_id, "error": {"code": -32004, "message": "Task not found"}}
+            return {"jsonrpc": "2.0", "id": req_id, "result": loaded[0].model_dump()}
+        if method == "tasks/cancel":
+            task = harness.cancel_task(str(params["task_id"]))
+            return {"jsonrpc": "2.0", "id": req_id, "result": task.model_dump()}
+        return {"jsonrpc": "2.0", "id": req_id, "error": {"code": -32601, "message": f"Unknown method: {method}"}}
