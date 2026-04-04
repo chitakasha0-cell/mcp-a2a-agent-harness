@@ -59,3 +59,10 @@ def create_app(workspace_root: str | Path | None = None) -> FastAPI:
             task = harness.cancel_task(str(params["task_id"]))
             return {"jsonrpc": "2.0", "id": req_id, "result": task.model_dump()}
         return {"jsonrpc": "2.0", "id": req_id, "error": {"code": -32601, "message": f"Unknown method: {method}"}}
+
+    @app.post("/tasks/{task_id}/approve", response_model=A2ATask)
+    def approve_task(task_id: str, req: ApprovalRequest) -> A2ATask:
+        try:
+            return harness.approve_and_resume(task_id, approved=req.approved)
+        except KeyError as exc:
+            raise HTTPException(status_code=404, detail=str(exc)) from exc
