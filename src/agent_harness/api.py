@@ -70,3 +70,5 @@ def create_app(workspace_root: str | Path | None = None) -> FastAPI:
     @app.get("/traces")
     def list_traces() -> dict[str, Any]:
         return {"traces": traces.list_traces()}
+
+    return app
