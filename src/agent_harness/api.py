@@ -72,3 +72,6 @@ def create_app(workspace_root: str | Path | None = None) -> FastAPI:
         return {"traces": traces.list_traces()}
 
     return app
+
+
+app = create_app()
