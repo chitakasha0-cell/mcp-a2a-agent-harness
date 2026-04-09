@@ -26,3 +26,11 @@ def run_demo() -> dict[str, object]:
         "delegations": resumed.delegations,
         "trace_count": len(harness.traces.list_traces()),
     }
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="MCP + A2A Agent Harness CLI")
+    parser.add_argument("--demo", action="store_true", help="Run HITL + MCP + A2A demo")
+    args = parser.parse_args()
+    if args.demo:
+        print(json.dumps(run_demo(), indent=2))
