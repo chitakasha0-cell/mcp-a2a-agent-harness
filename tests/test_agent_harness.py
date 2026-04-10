@@ -42,3 +42,17 @@ class AgentHarnessTests(unittest.TestCase):
                 }
             )
             self.assertIn("error", blocked)
+
+    def test_hitl_pause_and_sqlite_checkpoint_resume(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            db_path = Path(tmp) / "checkpoints.db"
+            harness1 = AgentHarness(checkpoints=CheckpointStore(db_path))
+            paused = harness1.start_task("Inspect latency incident and deploy config patch")
+            self.assertEqual(paused.status.value, "input-required")
+            self.assertEqual(paused.pending_action["tool"], "deploy_config_patch")
+
+            # Simulate process restart loading the same SQLite checkpoint store
+            harness2 = AgentHarness(checkpoints=CheckpointStore(db_path))
+            completed = harness2.approve_and_resume(paused.task_id, approved=True)
+            self.assertEqual(completed.status.value, "completed")
+            self.assertEqual(len(harness2.mcp._applied_patches), 1)
