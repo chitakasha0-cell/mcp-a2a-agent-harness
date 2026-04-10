@@ -56,3 +56,13 @@ class AgentHarnessTests(unittest.TestCase):
             completed = harness2.approve_and_resume(paused.task_id, approved=True)
             self.assertEqual(completed.status.value, "completed")
             self.assertEqual(len(harness2.mcp._applied_patches), 1)
+
+    def test_step_budget_enforced(self) -> None:
+        harness = AgentHarness(policy=PolicyRule(max_steps=1))
+        steps = [
+            PlannedStep(kind="mcp_tool", target="safe_calculator", arguments={"expression": "2 + 2"}),
+            PlannedStep(kind="mcp_tool", target="safe_calculator", arguments={"expression": "3 + 3"}),
+        ]
+        res = harness.start_task("Compute twice", explicit_steps=steps)
+        self.assertEqual(res.status.value, "failed")
+        self.assertIn("max_steps", res.error or "")
