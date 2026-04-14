@@ -66,3 +66,21 @@ class AgentHarnessTests(unittest.TestCase):
         res = harness.start_task("Compute twice", explicit_steps=steps)
         self.assertEqual(res.status.value, "failed")
         self.assertIn("max_steps", res.error or "")
+
+    def test_a2a_card_and_http_endpoints(self) -> None:
+        app = create_app()
+        s_card, _, card = invoke_asgi(app, "GET", "/.well-known/agent-card.json")
+        self.assertEqual(s_card, 200)
+        self.assertEqual(card["name"], "enterprise-harness-orchestrator")
+
+        s_send, _, sent = invoke_asgi(
+            app,
+            "POST",
+            "/a2a",
+            json_body={
+                "jsonrpc": "2.0",
+                "id": 10,
+                "method": "tasks/send",
+                "params": {"goal": "Mitigate gateway latency and deploy patch"},
+            },
+        )
