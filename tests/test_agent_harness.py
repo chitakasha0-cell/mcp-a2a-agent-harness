@@ -96,3 +96,13 @@ class AgentHarnessTests(unittest.TestCase):
         )
         self.assertEqual(s_app, 200)
         self.assertEqual(approved["status"], "completed")
+
+    def test_hitl_rejection_cancels_task_and_cli_demo(self) -> None:
+        from agent_harness.cli import run_demo
+
+        harness = AgentHarness()
+        paused = harness.start_task("Inspect latency incident and deploy config patch")
+        rejected = harness.approve_and_resume(paused.task_id, approved=False)
+        self.assertEqual(rejected.status.value, "canceled")
+        demo = run_demo()
+        self.assertEqual(demo["resumed_status"], "completed")
