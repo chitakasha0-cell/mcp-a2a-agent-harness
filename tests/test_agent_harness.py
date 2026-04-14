@@ -84,3 +84,15 @@ class AgentHarnessTests(unittest.TestCase):
                 "params": {"goal": "Mitigate gateway latency and deploy patch"},
             },
         )
+        self.assertEqual(s_send, 200)
+        task_id = sent["result"]["task_id"]
+        self.assertEqual(sent["result"]["status"], "input-required")
+
+        s_app, _, approved = invoke_asgi(
+            app,
+            "POST",
+            f"/tasks/{task_id}/approve",
+            json_body={"approved": True},
+        )
+        self.assertEqual(s_app, 200)
+        self.assertEqual(approved["status"], "completed")
