@@ -106,3 +106,7 @@ class AgentHarnessTests(unittest.TestCase):
         self.assertEqual(rejected.status.value, "canceled")
         demo = run_demo()
         self.assertEqual(demo["resumed_status"], "completed")
+
+
+if __name__ == "__main__":
+    unittest.main()
