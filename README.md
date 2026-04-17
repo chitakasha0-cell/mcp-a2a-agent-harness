@@ -4,3 +4,9 @@ A production-style **Agent Harness** unifying the **Model Context Protocol (MCP 
 
 ## Features
 - **Stateless MCP JSON-RPC 2.0 Server (`/mcp`):** Exposes `tools/list`, `tools/call`, `resources/list`, `resources/read`, and `prompts/list` with risk classification and workspace sandbox guards.
+- **A2A Protocol (`/.well-known/agent-card.json`, `/a2a`):** Supports Agent Card capability discovery, `tasks/send`, `tasks/get`, `tasks/cancel`, and specialist sub-agent delegation.
+- **Control Plane & HITL Gates:** Enforces step/token budgets, tool RBAC policies, SQLite execution checkpoints, and pauses high-risk mutating tools in `input-required` until explicitly approved.
+
+## Quickstart
+```bash
+PYTHONPATH=src python3 -m agent_harness.cli --demo
