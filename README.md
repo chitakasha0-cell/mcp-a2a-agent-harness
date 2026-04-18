@@ -10,3 +10,9 @@ A production-style **Agent Harness** unifying the **Model Context Protocol (MCP 
 ## Quickstart
 ```bash
 PYTHONPATH=src python3 -m agent_harness.cli --demo
+```
+
+## Standalone Setup & Verification
+
+```bash
+python3 -m venv .venv && source .venv/bin/activate
