@@ -1,0 +1,6 @@
+name: mcp-a2a-agent-harness CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
