@@ -10,7 +10,7 @@ from typing import Any
 
 from pydantic import BaseModel, Field
 
-MCP_PROTOCOL_VERSION = "2025-11-25"
+MCP_PROTOCOL_VERSION = "2026-07-28"
 
 _OPS: dict[type[ast.AST], Callable[[float, float], float]] = {
     ast.Add: operator.add,
